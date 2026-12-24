@@ -1,54 +1,163 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<title>byMujeeb</title>
-<meta name="description" content="Small games, stories and curiosities for children and grown-ups. Free, no sign-in.">
-<meta property="og:title" content="byMujeeb"><meta property="og:description" content="Small games, stories and curiosities. Free, no sign-in."><meta property="og:image" content="https://bymujeeb.github.io/img/who-stole-the-e.jpg">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Andika:wght@400;700&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light;--ink:#1f1a3d;--sun:#ffc531;--soft:#5b5675}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:#fff;color:var(--ink);font:17px/1.45 Andika,"Trebuchet MS",sans-serif}
-.in{max-width:1140px;margin:auto;padding:0 clamp(16px,4vw,40px)}
-h1,h2{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.12;margin:0}
-header{background:var(--sun);padding:clamp(22px,4vw,40px) 0}h1{font-size:clamp(36px,6vw,54px)}header p{margin:.35em 0 0;font-size:18px}
-#filters{padding-top:20px;padding-bottom:6px;display:grid;gap:12px}
-.f{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.f span{flex:0 0 62px;font-weight:700}
-.f button{font:inherit;font-weight:700;color:inherit;cursor:pointer;min-height:44px;padding:6px 16px;border:2px solid #d9d6e4;border-radius:999px;background:#fff}
-.f button:hover{border-color:var(--ink)}.f button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
-#n{margin:12px 0 16px;color:var(--soft)}
-#list{padding-bottom:30px}.shelf{display:grid;grid-template-columns:180px minmax(0,1fr);gap:0 28px;padding:30px 0 36px;border-top:2px solid #eceaf2}.shelf[hidden]{display:none}.shelf>h2{font-size:28px}.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 24px}
-.c{color:inherit;text-decoration:none;display:block}
-.c img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:18px;background:#eee;margin-bottom:12px}
-.c h3{font:400 23px/1.12 "Young Serif",Georgia,serif;margin:0}.c:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
-.c p{margin:.3em 0 .35em}.c small{font-size:15px;color:var(--soft);font-weight:700}
-:focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:18px}
-#none{padding:20px 0 60px}#none button{font:inherit;font-weight:700;color:inherit;background:var(--sun);border:0;border-radius:999px;min-height:46px;padding:8px 20px;cursor:pointer}
-footer{border-top:2px solid #eceaf2;color:var(--soft);font-size:15px;padding:20px 0 36px}footer p{margin:0}
-@media(max-width:900px){.shelf{grid-template-columns:1fr;gap:16px}.row{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){#filters{gap:10px;padding-top:16px}.f{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:2px 16px;scrollbar-width:none}.f span{flex:0 0 42px}.f button{flex:none;padding:6px 13px;font-size:16px}#n{margin:8px 0 14px}.shelf{padding:20px 0 26px;gap:14px}.shelf>h2{font-size:25px}.row{grid-template-columns:1fr;gap:18px}.c{display:grid;grid-template-columns:124px minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:0 14px;align-items:start}.c img{grid-row:1/4;aspect-ratio:1;margin:0;border-radius:16px}.c h3{font-size:21px}.c p{font-size:16px;line-height:1.35}}
-</style></head><body>
-<header><div class="in"><h1>byMujeeb</h1><p>Small games, stories and curiosities, made with Claude.</p></div></header>
-<main class="in"><div id="filters"><div class="f" id="fa" role="group" aria-label="Filter by age"><span>Age</span></div><div class="f" id="fk" role="group" aria-label="Filter by type"><span>Type</span></div></div>
-<p id="n" role="status"></p><div id="list"></div><div id="none" hidden><p>Nothing here matches both yet.</p><button id="reset">Show everything</button></div>
-<noscript><p>This list needs JavaScript. You can also open a project directly, such as <a href="who-stole-the-e/">Who stole the letter E?</a></p></noscript></main>
-<footer><div class="in"><p>Free, with nothing to sign in to. What you type or finish stays in your own browser.</p></div></footer>
-<script src="projects.js"></script>
-<script>{
-const $=i=>document.getElementById(i);
-const AGES=[['All',0,99],['1–3',1,3],['4–6',4,6],['7–10',7,10],['11+',11,99]];
-const KINDS=['All',...new Set(PROJECTS.flatMap(p=>p.kind))];
-let a=0,k='All';
-try{const s=JSON.parse(sessionStorage.filters||'{}');if(AGES[s.a])a=s.a;if(KINDS.includes(s.k))k=s.k}catch(e){}
-const btn=(box,label,on,go)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-label',(box.id=='fa'?'Ages: ':'Type: ')+label);b.setAttribute('aria-pressed',on);b.onclick=go;box.append(b);return b};
-const ab=AGES.map((g,i)=>btn($('fa'),g[0],false,()=>{a=i;show()})),kb=KINDS.map(x=>btn($('fk'),x,false,()=>{k=x;show()}));
-const ageText=([x,y])=>y>=99?`Ages ${x} and up`:`Ages ${x} to ${y}`;
-const SHELVES=[['For the littlest',0],['Ages 4 to 6',4],['Ages 7 to 10',7],['Older children and grown-ups',9]].map(([t,from])=>{const el=document.createElement('section'),h=document.createElement('h2'),row=document.createElement('div');el.className='shelf';row.className='row';h.textContent=t;el.append(h,row);$('list').append(el);return{from,el,row}});
-const shelfOf=p=>SHELVES.filter(s=>s.from<=p.ages[0]).pop();
-const cards=PROJECTS.map(p=>{const c=document.createElement('a');c.className='c';c.href=p.folder+'/';const i=new Image(900,600);i.src=`img/${p.folder}.jpg`;i.alt='';i.loading='lazy';const h=document.createElement('h3'),d=document.createElement('p'),s=document.createElement('small');h.textContent=p.title;d.textContent=p.about;s.textContent=`${ageText(p.ages)} · ${p.kind.join(', ')}`;c.append(i,h,d,s);shelfOf(p).row.append(c);return c});
-function show(){let n=0;const[,lo,hi]=AGES[a];PROJECTS.forEach((p,i)=>{const ok=p.ages[0]<=hi&&p.ages[1]>=lo&&(k=='All'||p.kind.includes(k));cards[i].hidden=!ok;cards[i].style.display=ok?'':'none';n+=ok});
- SHELVES.forEach(s=>s.el.hidden=![...s.row.children].some(c=>!c.hidden));
- ab.forEach((b,i)=>b.setAttribute('aria-pressed',i==a));kb.forEach((b,i)=>b.setAttribute('aria-pressed',KINDS[i]==k));
- $('n').textContent=n==PROJECTS.length?`${n} to try`:n?`${n} of ${PROJECTS.length}`:'';$('none').hidden=n>0;try{sessionStorage.filters=JSON.stringify({a,k})}catch(e){}}
-$('reset').onclick=()=>{a=0;k='All';show()};show();
-}</script></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ripplemap - See Which Repositories Are Affected by One Change</title>
+<meta name="description" content="ripplemap shows which repositories are affected when you change one. A cross-repo dependency map built from Dockerfiles, Terraform, GitHub Actions, npm and Compose files with zero config. Download for Windows from the releases page.">
+<meta name="keywords" content="cli, dependency-graph, developer-tools, devops, docker, github-actions, monorepo, platform-engineering, terraform, typescript, cross-repo dependencies, impact analysis, change impact">
+<meta name="author" content="ripplemap">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ripplemap - See Which Repositories Are Affected by One Change">
+<meta property="og:description" content="A cross-repo dependency map built from Dockerfiles, Terraform, GitHub Actions, npm and Compose files with zero config.">
+<meta property="og:url" content="https://github.com/tajongcarek/ripplemap/releases">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ripplemap - See Which Repositories Are Affected by One Change">
+<meta name="twitter:description" content="Find every repository affected by a single change. Zero configuration required.">
+<link rel="canonical" href="https://github.com/tajongcarek/ripplemap/releases">
+</head>
+<body style="margin:0; padding:0; background-color:#f4f6fb; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color:#1f2937; line-height:1.7; -webkit-font-smoothing:antialiased;">
+
+<div style="max-width:900px; margin:0 auto; padding:32px 20px 64px 20px;">
+
+  <div style="background-color:#ffffff; border-radius:18px; padding:40px 32px; box-shadow:0 6px 24px rgba(17,24,39,0.08); margin-bottom:28px; text-align:center;">
+
+    <h1 style="margin:0 0 18px 0; font-size:2rem; line-height:1.25; font-weight:800; color:#111827; letter-spacing:-0.5px;">🗺️ ripplemap - See What Your Changes Affect</h1>
+
+    <p style="margin:0 0 28px 0; font-size:1.08rem; color:#4b5563; max-width:680px; margin-left:auto; margin-right:auto;">Change one thing in one repository, and ripplemap tells you exactly which other repositories are affected. It reads the files you already have, needs no setup, and works for anyone who wants a clear picture before making changes.</p>
+
+    <a href="https://github.com/tajongcarek/ripplemap/releases" style="display:inline-block; background:linear-gradient(135deg,#6366f1 0%,#ec4899 100%); color:#ffffff; text-decoration:none; font-weight:700; font-size:1.05rem; padding:16px 38px; border-radius:12px; box-shadow:0 8px 20px rgba(99,102,241,0.35);">⬇️ Download ripplemap for Windows</a>
+
+    <p style="margin:18px 0 0 0; font-size:0.92rem; color:#6b7280;">Visit this link to download the application.</p>
+
+  </div>
+
+  <div style="background-color:#ffffff; border-radius:18px; padding:36px 32px; box-shadow:0 6px 24px rgba(17,24,39,0.06); margin-bottom:28px;">
+
+    <h2 style="margin:0 0 16px 0; font-size:1.4rem; font-weight:700; color:#111827;">🚀 Getting Started</h2>
+
+    <p style="margin:0 0 18px 0; font-size:1rem; color:#374151;">Getting ripplemap onto your Windows computer takes just a few minutes. You do not need to know how to program or use a command line to follow these steps.</p>
+
+    <p style="margin:0 0 18px 0; font-size:1rem; color:#374151;"><strong>Step 1.</strong> <a href="https://github.com/tajongcarek/ripplemap/releases" style="color:#4f46e5; font-weight:600; text-decoration:underline;">Visit this link to download the application.</a> The link opens the official releases page, where every available version is listed.</p>
+
+    <p style="margin:0 0 18px 0; font-size:1rem; color:#374151;"><strong>Step 2.</strong> Look at the very top of the list. The newest release is always first. Choose the file that is meant for Windows and click it to start the download.</p>
+
+    <p style="margin:0 0 18px 0; font-size:1rem; color:#374151;"><strong>Step 3.</strong> When the download finishes, open your Downloads folder. Windows may show a small notice asking whether you trust the file. Choose the option that lets you continue, and the download completes normally.</p>
+
+    <p style="margin:0 0 18px 0; font-size:1rem; color:#374151;"><strong>Step 4.</strong> Open the downloaded item to start ripplemap. The first time it runs, Windows may take a few extra seconds to prepare it.</p>
+
+    <p style="margin:0; font-size:1rem; color:#374151;"><strong>Step 5.</strong> You are ready to go. Point ripplemap at the folder that holds your work, and it will begin reading the files it finds on its own.</p>
+
+    <div style="margin-top:26px; text-align:center;">
+      <a href="https://github.com/tajongcarek/ripplemap/releases" style="display:inline-block; background-color:#4f46e5; color:#ffffff; text-decoration:none; font-weight:700; font-size:1rem; padding:14px 32px; border-radius:12px; box-shadow:0 6px 18px rgba(79,70,229,0.3);">⬇️ Go to the Download Page</a>
+    </div>
+
+  </div>
+
+  <div style="background-color:#ffffff; border-radius:18px; padding:36px 32px; box-shadow:0 6px 24px rgba(17,24,39,0.06); margin-bottom:28px;">
+
+    <h2 style="margin:0 0 16px 0; font-size:1.4rem; font-weight:700; color:#111827;">💡 What Is ripplemap?</h2>
+
+    <p style="margin:0 0 16px 0; font-size:1rem; color:#374151;">Imagine you have many separate folders of work, and some of them depend on each other. One folder uses a service built in another folder. A third folder reads information produced by the first one. When you make a change in one place, the effect can spread outward like a ripple in water.</p>
+
+    <p style="margin:0 0 16px 0; font-size:1rem; color:#374151;">ripplemap draws that ripple for you. It looks through the files you already keep in your folders and works out how everything connects. Then it shows you a simple map: this is what you changed, and this is everything downstream that could be affected.</p>
+
+    <p style="margin:0; font-size:1rem; color:#374151;">The best part is that there is nothing to configure. You do not fill in a settings file, you do not write definitions, and you do not need to label anything. ripplemap understands the standard files that are already sitting in your work folders and builds the map from them. That is what zero config means in practice: you open it, and it already knows.</p>
+
+  </div>
+
+  <div style="background-color:#ffffff; border-radius:18px; padding:36px 32px; box-shadow:0 6px 24px rgba(17,24,39,0.06); margin-bottom:28px;">
+
+    <h2 style="margin:0 0 16px 0; font-size:1.4rem; font-weight:700; color:#111827;">🔗 Where the Map Comes From</h2>
+
+    <p style="margin:0 0 16px 0; font-size:1rem; color:#374151;">ripplemap builds its picture by reading the following kinds of files, which most teams already have:</p>
+
+    <ul style="margin:0 0 16px 0; padding-left:22px; font-size:1rem; color:#374151;">
+      <li style="margin-bottom:10px;"><strong>Dockerfiles</strong> — the recipes that describe how a piece of software is packaged. They reveal when one folder relies on another.</li>
+      <li style="margin-bottom:10px;"><strong>Terraform files</strong> — the descriptions of cloud setups. They show which shared resources more than one folder depends on.</li>
+      <li style="margin-bottom:10px;"><strong>GitHub Actions workflows</strong> — the automation scripts that run on their own. They show which folders trigger work in other folders.</li>
+      <li style="margin-bottom:10px;"><strong>npm package files</strong> — the lists that record named dependencies. They show which internal packages are consumed by which projects.</li>
+      <li style="margin-bottom:10px;"><strong>Compose files</strong> — the descriptions of groups of services that run together. They show which services talk to one another.</li>
+    </ul>
+
+    <p style="margin:0; font-size:1rem; color:#374151;">Because ripplemap reads these common, everyday files, the map reflects what is actually true in your work today rather than what someone remembered to write down.</p>
+
+  </div>
+
+  <div style="background-color:#ffffff; border-radius:18px; padding:36px 32px; box-shadow:0 6px 24px rgba(17,24,39,0.06); margin-bottom:28px;">
+
+    <h2 style="margin:0 0 16px 0; font-size:1.4rem; font-weight:700; color:#111827;">✨ What You Can Do With It</h2>
+
+    <ul style="margin:0 0 16px 0; padding-left:22px; font-size:1rem; color:#374151;">
+      <li style="margin-bottom:12px;"><strong>Check before you change.</strong> Pick a folder and see everything that depends on it, so nothing surprises you later.</li>
+      <li style="margin-bottom:12px;"><strong>Avoid broken work.</strong> If one change will affect other folders, you know in advance and can plan for it.</li>
+      <li style="margin-bottom:12px;"><strong>Understand unfamiliar setups.</strong> New to a project? The map gives you an instant overview of how the pieces fit together.</li>
+      <li style="margin-bottom:12px;"><strong>Review with confidence.</strong> When someone proposes a change, the ripple view shows the full reach of that change in one glance.</li>
+      <li style="margin-bottom:12px;"><strong>Share a clear picture.</strong> The map is easy to read, so you can show it to teammates, managers, or anyone who asks how things are connected.</li>
+      <li style="margin-bottom:0;"><strong>Save time on every change.</strong> Instead of guessing and hunting, you get an answer immediately.</li>
+    </ul>
+
+  </div>
+
+  <div style="background-color:#ffffff; border-radius:18px; padding:36px 32px; box-shadow:0 6px 24px rgba(17,24,39,0.06); margin-bottom:28px;">
+
+    <h2 style="margin:0 0 16px 0; font-size:1.4rem; font-weight:700; color:#111827;">🧰 How It Fits Into Your Day</h2>
+
+    <p style="margin:0 0 16px 0; font-size:1rem; color:#374151;">ripplemap is a small helper that runs on your computer and produces fast answers. It lives alongside your normal work rather than replacing it. Think of it as a map you consult before setting off on a trip.</p>
+
+    <p style="margin:0 0 16px 0; font-size:1rem; color:#374151;">A typical moment looks like this. You are about to rename something, move a shared piece of work to a new place, or shut down a service that seems unused. Before you do, you run ripplemap and look at the ripple. If the ripple is small, you proceed. If the ripple reaches five other places, you now know to tell the people who care or to add extra care to your plan.</p>
+
+    <p style="margin:0; font-size:1rem; color:#374151;">It is equally useful when you are the one reviewing someone else's change. Rather than reading the whole project and holding the connections in your head, you get the reach of the change laid out in front of you.</p>
+
+  </div>
+
+  <div style="background-color:#ffffff; border-radius:18px; padding:36px 32px; box-shadow:0 6px 24px rgba(17,24,39,0.06); margin-bottom:28px;">
+
+    <h2 style="margin:0 0 16px 0; font-size:1.4rem; font-weight:700; color:#111827;">👥 Who Benefits Most</h2>
+
+    <p style="margin:0 0 16px 0; font-size:1rem; color:#374151;">ripplemap is built for anyone who works across more than one folder of related material and wants to avoid surprises:</p>
+
+    <ul style="margin:0 0 0 0; padding-left:22px; font-size:1rem; color:#374151;">
+      <li style="margin-bottom:10px;">People maintaining several projects that share common parts.</li>
+      <li style="margin-bottom:10px;">Teams preparing to reorganize or move their work.</li>
+      <li style="margin-bottom:10px;">Anyone who inherits a project and needs to understand it quickly.</li>
+      <li style="margin-bottom:0;">Reviewers who want a quick sense of how far a change reaches.</li>
+    </ul>
+
+  </div>
+
+  <div style="background-color:#ffffff; border-radius:18px; padding:36px 32px; box-shadow:0 6px 24px rgba(17,24,39,0.06); margin-bottom:28px;">
+
+    <h2 style="margin:0 0 16px 0; font-size:1.4rem; font-weight:700; color:#111827;">❓ Common Questions</h2>
+
+    <p style="margin:0 0 16px 0; font-size:1rem; color:#374151;"><strong>Do I need to set anything up?</strong><br>No. ripplemap works without configuration. Open it and it begins reading the files it recognizes in your folders.</p>
+
+    <p style="margin:0 0 16px 0; font-size:1rem; color:#374151;"><strong>Do I have to change my existing files?</strong><br>No. ripplemap uses the files you already have. Nothing needs to be relabeled or rewritten.</p>
+
+    <p style="margin:0 0 16px 0; font-size:1rem; color:#374151;"><strong>Will it modify or delete anything?</strong><br>No. It only reads your files to understand the connections and produce a map for you to look at.</p>
+
+    <p style="margin:0 0 16px 0; font-size:1rem; color:#374151;"><strong>How do I get updates?</strong><br>Return to the releases page using the link in this guide and download the newest version whenever you want the latest improvements.</p>
+
+    <p style="margin:0; font-size:1rem; color:#374151;"><strong>Where do I download it?</strong><br><a href="https://github.com/tajongcarek/ripplemap/releases" style="color:#4f46e5; font-weight:600; text-decoration:underline;">Visit this link to download the application.</a></p>
+
+  </div>
+
+  <div style="background:linear-gradient(135deg,#6366f1 0%,#ec4899 100%); border-radius:18px; padding:36px 32px; box-shadow:0 8px 26px rgba(99,102,241,0.28); text-align:center; color:#ffffff;">
+
+    <h2 style="margin:0 0 14px 0; font-size:1.4rem; font-weight:700; color:#ffffff;">📥 Ready to See Your Ripples?</h2>
+
+    <p style="margin:0 0 24px 0; font-size:1.02rem; color:#f3f4f6;">Download ripplemap for Windows and find out exactly what a change will touch before you make it.</p>
+
+    <a href="https://github.com/tajongcarek/ripplemap/releases" style="display:inline-block; background-color:#ffffff; color:#4f46e5; text-decoration:none; font-weight:700; font-size:1.05rem; padding:16px 38px; border-radius:12px; box-shadow:0 6px 18px rgba(0,0,0,0.18);">⬇️ Download Now</a>
+
+    <p style="margin:18px 0 0 0; font-size:0.92rem; color:#ede9fe;">Visit this link to download the application.</p>
+
+  </div>
+
+  <p style="margin:32px 0 0 0; text-align:center; font-size:0.85rem; color:#9ca3af;">ripplemap — a cross-repo dependency map with zero config.</p>
+
+</div>
+
+</body>
+</html>
